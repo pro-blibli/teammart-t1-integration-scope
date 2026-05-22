@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamMart × Talon.One — Loyalty Integration Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── THEME VARIABLES ─────────────────────────── */
+[data-theme="light"]{
+  --bg:#ffffff;
+  --page-text:#07192e;
+  --page-muted:#4a5878;
+  --page-border:rgba(0,60,180,0.12);
+  --page-chip-bg:#f0f4fb;
+  --page-chip-border:rgba(0,60,180,0.14);
+  --page-badge-border:rgba(0,60,180,0.2);
+  --surface:#0d1628;
+  --surface2:#111f35;
+  --blue:#0057ff;
+  --blue2:#3378ff;
+  --cyan:#00d4ff;
+  --text:rgba(255,255,255,0.88);
+  --muted:rgba(255,255,255,0.55);
+  --border:rgba(255,255,255,0.09);
+  --border2:rgba(255,255,255,0.15);
+  --code-bg:#050a14;
+  --radius:10px;
+  --glow:0 0 40px rgba(0,87,255,0.18);
+  --step-title-color:#07192e;
+  --step-desc-color:#4a5878;
+  --payload-label-color:#4a5878;
+  --h2-color:#07192e;
+  --section-desc-color:#4a5878;
+  --footer-text:#4a5878;
+  --footer-logo:#07192e;
+  --divider:rgba(0,60,180,0.12);
+  --nav-text:#4a5878;
+  --nav-hover:#07192e;
+  --eyebrow-color:#0057ff;
+}
+[data-theme="dark"]{
+  --bg:#080e1d;
+  --page-text:rgba(255,255,255,0.88);
+  --page-muted:rgba(255,255,255,0.55);
+  --page-border:rgba(255,255,255,0.09);
+  --page-chip-bg:#111f35;
+  --page-chip-border:rgba(255,255,255,0.1);
+  --page-badge-border:rgba(255,255,255,0.15);
+  --surface:#0d1628;
+  --surface2:#111f35;
+  --blue:#0057ff;
+  --blue2:#3378ff;
+  --cyan:#00d4ff;
+  --text:rgba(255,255,255,0.88);
+  --muted:rgba(255,255,255,0.55);
+  --border:rgba(255,255,255,0.09);
+  --border2:rgba(255,255,255,0.15);
+  --code-bg:#050a14;
+  --radius:10px;
+  --glow:0 0 40px rgba(0,87,255,0.18);
+  --step-title-color:rgba(255,255,255,0.9);
+  --step-desc-color:rgba(255,255,255,0.55);
+  --payload-label-color:rgba(255,255,255,0.35);
+  --h2-color:#ffffff;
+  --section-desc-color:rgba(255,255,255,0.55);
+  --footer-text:rgba(255,255,255,0.4);
+  --footer-logo:rgba(255,255,255,0.7);
+  --divider:rgba(255,255,255,0.09);
+  --nav-text:rgba(255,255,255,0.55);
+  --nav-hover:rgba(255,255,255,0.88);
+  --eyebrow-color:#3378ff;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--page-text);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s;}
+
+/* Dark theme page overlays */
+[data-theme="dark"] body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.04) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0;}
+[data-theme="dark"] body::after{content:'';position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse at center,rgba(0,87,255,0.14) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+/* ── THEME TOGGLE BUTTON ─────────────────────── */
+.theme-toggle{position:fixed;top:20px;right:24px;z-index:1000;display:flex;align-items:center;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:40px;padding:4px;box-shadow:0 4px 20px rgba(0,0,0,0.25);transition:all .3s;}
+.theme-toggle button{display:flex;align-items:center;gap:7px;padding:7px 16px;border-radius:32px;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;transition:all .2s;background:transparent;color:rgba(255,255,255,0.45);}
+.theme-toggle button.active{background:linear-gradient(135deg,#1a3a70,#0d2550);color:#fff;box-shadow:0 2px 10px rgba(0,87,255,0.3);}
+.theme-toggle button svg{width:14px;height:14px;flex-shrink:0;}
+[data-theme="light"] .theme-toggle button.active{background:linear-gradient(135deg,#0057ff,#3378ff);color:#fff;}
+
+.page{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 32px 80px;}
+header{padding:56px 0 48px;border-bottom:1px solid var(--page-border);margin-bottom:48px;transition:border-color .3s;}
+.header-meta{display:flex;align-items:center;gap:12px;margin-bottom:28px;flex-wrap:wrap;}
+.badge{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;border:1px solid var(--page-badge-border);color:var(--page-muted);}
+.badge.blue{border-color:rgba(0,87,255,0.3);color:var(--blue2);background:rgba(0,87,255,0.1);}
+.badge.cyan{border-color:rgba(0,212,255,0.3);color:var(--cyan);background:rgba(0,212,255,0.07);}
+header h1{font-size:42px;font-weight:800;line-height:1.12;letter-spacing:-.02em;color:var(--h2-color);margin-bottom:16px;transition:color .3s;}
+.header-sub{color:var(--page-muted);font-size:16px;max-width:640px;margin-bottom:28px;}
+.header-chips{display:flex;gap:10px;flex-wrap:wrap;}
+.chip{font-size:12px;padding:5px 12px;border-radius:6px;background:var(--page-chip-bg);border:1px solid var(--page-chip-border);color:var(--page-muted);transition:all .3s;}
+.chip strong{color:var(--page-text);font-weight:600;}
+nav{display:flex;gap:4px;margin-bottom:56px;border-bottom:1px solid var(--page-border);overflow-x:auto;transition:border-color .3s;}
+nav a{display:block;padding:10px 18px;font-size:13px;font-weight:600;color:var(--nav-text);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s,border-color .15s;white-space:nowrap;cursor:pointer;}
+nav a:hover{color:var(--nav-hover);}
+nav a.active{color:var(--blue2);border-bottom-color:var(--blue2);}
+section{margin-bottom:72px;scroll-margin-top:80px;}
+.section-eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.eyebrow-num{width:24px;height:24px;border-radius:6px;background:rgba(0,87,255,0.1);border:1px solid rgba(0,87,255,0.25);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--eyebrow-color);}
+.eyebrow-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--eyebrow-color);}
+section h2{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;color:var(--h2-color);transition:color .3s;}
+.section-desc{color:var(--section-desc-color);font-size:14px;margin-bottom:32px;max-width:700px;transition:color .3s;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:border-color .2s,box-shadow .2s,background .3s;}
+.card:hover{border-color:var(--border2);box-shadow:var(--glow);}
+.card-grid{display:grid;gap:16px;}
+.col2{grid-template-columns:1fr 1fr;}
+.col3{grid-template-columns:1fr 1fr 1fr;}
+.card h3{font-size:14px;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:6px;}
+.card p{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.6;}
+.card-icon{width:36px;height:36px;border-radius:8px;background:rgba(51,120,255,0.15);border:1px solid rgba(51,120,255,0.25);display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:14px;}
+.arch-wrap{background:#0d1628;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:32px;overflow-x:auto;margin-bottom:20px;}
+.flow-arch{background:#0d1628;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:28px 24px;margin-bottom:24px;overflow-x:auto;}
+.flow-steps{display:flex;flex-direction:column;gap:0;}
+.flow-step{display:grid;grid-template-columns:44px 1fr;gap:0 20px;position:relative;}
+.flow-step:not(:last-child) .step-spine::after{content:'';position:absolute;top:44px;left:21px;width:2px;bottom:0;background:linear-gradient(180deg,rgba(0,87,255,0.35),rgba(0,87,255,0.04));}
+.step-spine{position:relative;display:flex;flex-direction:column;align-items:center;}
+.step-num{width:44px;height:44px;border-radius:50%;background:#0d1628;border:2px solid rgba(51,120,255,0.5);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--blue2);flex-shrink:0;position:relative;z-index:1;}
+.step-body{padding:8px 0 32px;}
+.step-title{font-size:15px;font-weight:700;color:var(--step-title-color);margin-bottom:4px;transition:color .3s;}
+.step-desc{font-size:13px;color:var(--step-desc-color);line-height:1.65;margin-bottom:10px;transition:color .3s;}
+.payload{background:#050a14;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:rgba(255,255,255,0.65);line-height:1.7;white-space:pre;overflow-x:auto;margin-top:8px;}
+.payload-label{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--payload-label-color);margin-bottom:4px;margin-top:12px;transition:color .3s;}
+.k{color:#7ba4f8;}.s{color:#a8d8b0;}.n{color:#f0c98a;}.c{color:rgba(255,255,255,0.3);font-style:italic;}
+.nudge-card{background:linear-gradient(135deg,#0d1e40,#0a1628);border:1px solid rgba(51,120,255,0.35);border-radius:var(--radius);padding:16px 20px;display:flex;gap:16px;align-items:flex-start;margin-top:10px;}
+.nudge-icon{font-size:20px;margin-top:2px;flex-shrink:0;}
+.nudge-body h4{font-size:13px;font-weight:700;color:#00d4ff;margin-bottom:4px;}
+.nudge-body p{font-size:12px;color:rgba(255,255,255,0.75);}
+.nudge-body p strong{color:rgba(255,255,255,0.95);}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,0.5);border-bottom:1px solid rgba(255,255,255,0.09);}
+td{padding:11px 14px;color:rgba(255,255,255,0.55);border-bottom:1px solid rgba(255,255,255,0.08);vertical-align:top;}
+td:first-child{color:rgba(255,255,255,0.88);font-weight:600;}
+tr:last-child td{border-bottom:none;}
+.system-row{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.system-row:last-child{border-bottom:none;}
+.sys-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.sys-name{font-size:13px;font-weight:600;color:rgba(255,255,255,0.88);flex:0 0 190px;}
+.sys-role{font-size:12px;color:rgba(255,255,255,0.55);line-height:1.6;}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-radius:4px;margin-left:8px;vertical-align:middle;}
+.tag.rt{background:rgba(51,120,255,0.15);color:#7ab4ff;border:1px solid rgba(51,120,255,0.3);}
+.tag.async{background:rgba(245,158,11,0.15);color:#f5c04a;border:1px solid rgba(245,158,11,0.3);}
+.tag.batch{background:rgba(34,197,150,0.12);color:#22c997;border:1px solid rgba(34,197,150,0.25);}
+.tag.si{background:rgba(232,89,60,0.15);color:#f08070;border:1px solid rgba(232,89,60,0.3);}
+.divider{border:none;border-top:1px solid var(--divider);margin:48px 0;transition:border-color .3s;}
+footer{border-top:1px solid var(--page-border);padding-top:32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;transition:border-color .3s;}
+footer p{font-size:12px;color:var(--footer-text);transition:color .3s;}
+.footer-logo{font-size:13px;font-weight:800;color:var(--footer-logo);transition:color .3s;}
+.footer-logo span{color:var(--blue2);}
+.si-build-item{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.08);}
+.si-build-item:last-child{border-bottom:none;}
+.si-num{width:28px;height:28px;border-radius:6px;background:rgba(232,89,60,0.15);border:1px solid rgba(232,89,60,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#f08070;flex-shrink:0;}
+.si-content h4{font-size:13px;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:3px;}
+.si-content p{font-size:12px;color:rgba(255,255,255,0.55);line-height:1.6;}
+@media(max-width:680px){.col2,.col3,.split{grid-template-columns:1fr;}header h1{font-size:28px;}section h2{font-size:22px;}.theme-toggle{top:12px;right:12px;}}
+</style>
+</head>
+<body>
+
+<!-- THEME TOGGLE -->
+<div class="theme-toggle" role="group" aria-label="Theme switcher">
+  <button id="btn-light" class="active" onclick="setTheme('light')" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    Light
+  </button>
+  <button id="btn-dark" onclick="setTheme('dark')" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    Dark
+  </button>
+</div>
+
+<div class="page">
+
+<!-- HEADER -->
+<header>
+  <div class="header-meta">
+    <span class="badge blue">Integration Proposal</span>
+    <span class="badge">Confidential</span>
+    <span class="badge cyan">v2.2 — May 2026</span>
+  </div>
+  <h1>TeamMart <span style="color:var(--blue2);">× Talon.One</span><br>Loyalty Integration</h1>
+  <p class="header-sub">A technical proposal covering the high-level architecture, customer registration with SAP deduplication, and the end-to-end POS transaction flow for Al Mustawfy Group's retail loyalty programme.</p>
+  <div class="header-chips">
+    <div class="chip"><strong>Client</strong> TeamMart / Al Mustawfy Group</div>
+    <div class="chip"><strong>POS</strong> iVend Retail 6.6</div>
+    <div class="chip"><strong>ERP</strong> SAP B1 Ver 10.0</div>
+    <div class="chip"><strong>Engine</strong> Talon.One</div>
+    <div class="chip"><strong>Market</strong> Iraq</div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav id="mainnav">
+  <a href="#architecture" class="active">01 Architecture</a>
+  <a href="#registration">02 Registration</a>
+  <a href="#transaction">03 Transaction</a>
+  <a href="#systems">04 Systems</a>
+  <a href="#si">05 SI Responsibilities</a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 1 — HIGH LEVEL ARCHITECTURE
+════════════════════════════════════════════════ -->
+<section id="architecture">
+  <div class="section-eyebrow"><div class="eyebrow-num">01</div><span class="eyebrow-label">High Level Architecture</span></div>
+  <h2>System Architecture</h2>
+  <p class="section-desc">How all systems connect — real-time loyalty calls from POS through Middleware to Talon.One, batch replication to head office, and the Loyalty App lifecycle via Middleware.</p>
+
+  <div class="arch-wrap">
+    <!--
+      Layout mirrors original proposal image:
+      LEFT:   Markets zone (POS + Market Servers) — 4 store rows
+      CENTRE: Middleware (vertically centred)
+      TOP-CENTRE: HO zone (iVend HO Server → SAP B1)
+      RIGHT:  Talon.One (large, prominent)
+      TOP-RIGHT: Loyalty App
+      BOTTOM: Customer node
+    -->
+    <svg viewBox="0 0 900 530" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;font-family:'Plus Jakarta Sans',sans-serif;">
+      <defs>
+        <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="#3378ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="#22c997" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="aw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- ═══ LEGEND ═══ -->
+      <line x1="8" y1="14" x2="36" y2="14" stroke="#3378ff" stroke-width="2" marker-end="url(#ab)"/>
+      <text x="42" y="18" fill="rgba(255,255,255,0.48)" font-size="10">Real-time</text>
+      <line x1="130" y1="14" x2="158" y2="14" stroke="#22c997" stroke-width="2" marker-end="url(#ag)"/>
+      <text x="164" y="18" fill="rgba(255,255,255,0.48)" font-size="10">Batch / Replication</text>
+      <line x1="300" y1="14" x2="328" y2="14" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#aa)"/>
+      <text x="334" y="18" fill="rgba(255,255,255,0.48)" font-size="10">Async enrichment</text>
+      <line x1="466" y1="14" x2="494" y2="14" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#aw)"/>
+      <text x="500" y="18" fill="rgba(255,255,255,0.48)" font-size="10">Registration / SAP lookup</text>
+
+      <!-- ═══════════════════════════════════
+           SPATIAL MAP
+           Markets zone:  x=10–310, y=38–370
+           HO zone:       x=330–560, y=38–160
+           Middleware:    x=330–560, y=200–310
+           Talon.One:     x=630–870, y=130–360
+           Loyalty App:   x=700–870, y=38–115
+           Customer:      x=10–310, y=400–450
+      ═══════════════════════════════════ -->
+
+      <!-- ─── MARKETS ZONE (dashed border) ─── -->
+      <rect x="10" y="36" width="300" height="345" rx="10" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="6 4" stroke-width="1"/>
+      <text x="26" y="54" fill="rgba(255,255,255,0.25)" font-size="10" font-weight="700" letter-spacing="1">MARKETS</text>
+
+      <!-- 4 store rows — POS left, Market Server right, green arrow between -->
+      <!-- Row 1 -->
+      <rect x="20"  y="62" width="110" height="48" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="75"  y="82" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="12" font-weight="700">POS</text>
+      <text x="75"  y="98" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="10">iVend 6.6</text>
+      <line x1="130" y1="86" x2="150" y2="86" stroke="#22c997" stroke-width="1.3" marker-end="url(#ag)"/>
+      <rect x="152" y="62" width="148" height="48" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="226" y="82" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="12" font-weight="700">Market Server</text>
+      <text x="226" y="98" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="10">Win Server 2019</text>
+
+      <!-- Row 2 -->
+      <rect x="20"  y="128" width="110" height="48" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="75"  y="148" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="12" font-weight="700">POS</text>
+      <text x="75"  y="164" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="10">iVend 6.6</text>
+      <line x1="130" y1="152" x2="150" y2="152" stroke="#22c997" stroke-width="1.3" marker-end="url(#ag)"/>
+      <rect x="152" y="128" width="148" height="48" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="226" y="148" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="12" font-weight="700">Market Server</text>
+      <text x="226" y="164" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="10">Win Server 2019</text>
+
+      <!-- Row 3 -->
+      <rect x="20"  y="194" width="110" height="48" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="75"  y="214" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="12" font-weight="700">POS</text>
+      <text x="75"  y="230" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="10">iVend 6.6</text>
+      <line x1="130" y1="218" x2="150" y2="218" stroke="#22c997" stroke-width="1.3" marker-end="url(#ag)"/>
+      <rect x="152" y="194" width="148" height="48" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="226" y="214" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="12" font-weight="700">Market Server</text>
+      <text x="226" y="230" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="10">Win Server 2019</text>
+
+      <!-- Row 4 -->
+      <rect x="20"  y="260" width="110" height="48" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="75"  y="280" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="12" font-weight="700">POS</text>
+      <text x="75"  y="296" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="10">iVend 6.6</text>
+      <line x1="130" y1="284" x2="150" y2="284" stroke="#22c997" stroke-width="1.3" marker-end="url(#ag)"/>
+      <rect x="152" y="260" width="148" height="48" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="226" y="280" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="12" font-weight="700">Market Server</text>
+      <text x="226" y="296" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="10">Win Server 2019</text>
+
+      <!-- Real-time bus: vertical bar at x=316, each POS taps into it -->
+      <line x1="316" y1="86"  x2="316" y2="300" stroke="#3378ff" stroke-width="1.4" opacity="0.3"/>
+      <line x1="130" y1="86"  x2="315" y2="86"  stroke="#3378ff" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>
+      <line x1="130" y1="152" x2="315" y2="152" stroke="#3378ff" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>
+      <line x1="130" y1="218" x2="315" y2="218" stroke="#3378ff" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>
+      <line x1="130" y1="284" x2="315" y2="284" stroke="#3378ff" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>
+      <text x="307" y="196" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="700" opacity="0.7" transform="rotate(-90 307 196)">Real-time loyalty API</text>
+      <!-- Bus → Middleware -->
+      <line x1="316" y1="255" x2="330" y2="255" stroke="#3378ff" stroke-width="2" marker-end="url(#ab)"/>
+
+      <!-- Market servers → iVend HO: batch replication over intranet -->
+      <!-- Vertical spine on right of market servers at x=300, goes up to y=36 then right to iVend HO -->
+      <line x1="300" y1="62"  x2="300" y2="36" stroke="#22c997" stroke-width="1.2"/>
+      <line x1="300" y1="128" x2="300" y2="110" stroke="#22c997" stroke-width="1" opacity="0.5"/>
+      <line x1="300" y1="194" x2="300" y2="176" stroke="#22c997" stroke-width="1" opacity="0.5"/>
+      <line x1="300" y1="260" x2="300" y2="242" stroke="#22c997" stroke-width="1" opacity="0.5"/>
+      <line x1="300" y1="36" x2="332" y2="36" stroke="#22c997" stroke-width="1.2" marker-end="url(#ag)"/>
+      <!-- label -->
+      <text x="316" y="31" text-anchor="middle" fill="rgba(34,197,150,0.5)" font-size="8">Replication (intranet)</text>
+
+      <!-- ─── HO ZONE (top-centre) ─── -->
+      <rect x="332" y="38" width="284" height="136" rx="10" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="6 4" stroke-width="1"/>
+      <text x="348" y="56" fill="rgba(255,255,255,0.25)" font-size="10" font-weight="700" letter-spacing="1">HO</text>
+
+      <!-- iVend HO Server -->
+      <rect x="342" y="62" width="130" height="96" rx="8" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="407" y="100" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-weight="700">iVend Server</text>
+      <text x="407" y="117" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">iVend Retail 6.6</text>
+      <text x="407" y="133" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9">Existing · Mustawfy</text>
+
+      <!-- SAP B1 -->
+      <rect x="484" y="62" width="122" height="96" rx="8" fill="#111f35" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+      <text x="545" y="100" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-weight="700">SAP Server</text>
+      <text x="545" y="117" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">SAP B1 Ver 10.0</text>
+      <text x="545" y="133" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9">Existing · Mustawfy</text>
+
+      <!-- iVend HO → SAP (batch) -->
+      <line x1="472" y1="110" x2="482" y2="110" stroke="#22c997" stroke-width="1.5" marker-end="url(#ag)"/>
+
+      <!-- ─── MIDDLEWARE (centre) ─── -->
+      <rect x="332" y="200" width="284" height="114" rx="12" fill="#111f35" stroke="rgba(83,74,183,0.7)" stroke-width="1.8"/>
+      <text x="474" y="244" text-anchor="middle" fill="rgba(255,255,255,0.92)" font-size="18" font-weight="700">Middleware</text>
+      <text x="474" y="266" text-anchor="middle" fill="rgba(175,169,236,0.65)" font-size="10">Session translator · Effect mapper</text>
+      <text x="474" y="283" text-anchor="middle" fill="rgba(175,169,236,0.5)" font-size="10">SAP reconciliation · SI Build</text>
+
+      <!-- Middleware ↔ iVend HO: enriched data (bidirectional) -->
+      <!-- Incentives enriched data / tier updates etc going UP from MW to HO -->
+      <line x1="474" y1="200" x2="474" y2="160" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#aa)"/>
+      <!-- label for enrichment up -->
+      <text x="480" y="185" fill="rgba(245,158,11,0.65)" font-size="8.5">Incentives enriched data</text>
+      <text x="480" y="197" fill="rgba(245,158,11,0.55)" font-size="8.5">Tier · balances · reconciled txns</text>
+
+      <!-- ─── TALON.ONE (right, large and prominent) ─── -->
+      <rect x="642" y="128" width="244" height="230" rx="14" fill="#0d1a33" stroke="rgba(51,120,255,0.65)" stroke-width="2"/>
+      <text x="764" y="224" text-anchor="middle" fill="rgba(255,255,255,0.97)" font-size="28" font-weight="800">Talon.One</text>
+      <text x="764" y="252" text-anchor="middle" fill="rgba(180,210,255,0.55)" font-size="11">Rule engine · Loyalty ledger</text>
+      <text x="764" y="270" text-anchor="middle" fill="rgba(180,210,255,0.55)" font-size="11">Coupon catalog · Webhooks</text>
+
+      <!-- Middleware ↔ Talon.One (bidirectional, main real-time path) -->
+      <line x1="616" y1="248" x2="640" y2="248" stroke="#3378ff" stroke-width="2.2" marker-end="url(#ab)"/>
+      <line x1="640" y1="264" x2="616" y2="264" stroke="#3378ff" stroke-width="2.2" marker-end="url(#ab)"/>
+
+      <!-- ─── LOYALTY APP (top-right, connected to Talon.One) ─── -->
+      <rect x="700" y="38" width="186" height="76" rx="10" fill="#0a1a1f" stroke="rgba(51,120,255,0.55)" stroke-width="1.6"/>
+      <text x="793" y="68" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-size="14" font-weight="700">Loyalty App</text>
+      <text x="793" y="86" text-anchor="middle" fill="rgba(0,212,255,0.65)" font-size="10">Customer-facing · SI Build</text>
+
+      <!-- Loyalty App ↔ Talon.One (registration profile + async balance) -->
+      <line x1="764" y1="128" x2="764" y2="116" stroke="#3378ff" stroke-width="1.8" marker-end="url(#ab)"/>
+      <line x1="776" y1="116" x2="776" y2="128" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#aa)"/>
+      <!-- labels -->
+      <text x="790" y="123" fill="rgba(51,120,255,0.65)" font-size="8">Registration</text>
+      <!-- Also: Loyalty App → Middleware for registration (SAP dedup path) -->
+      <path d="M700 76 Q620 76 618 200" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#aw)"/>
+      <text x="636" y="140" fill="rgba(255,255,255,0.22)" font-size="8.5" transform="rotate(-80 636 140)">SAP dedup</text>
+
+      <!-- ─── CUSTOMER (bottom-left) ─── -->
+      <rect x="20" y="404" width="280" height="50" rx="8" fill="#111f35" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <text x="160" y="424" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="12" font-weight="700">Customer</text>
+      <text x="160" y="442" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="10">QR scan · Member ID at POS</text>
+      <line x1="75" y1="404" x2="75" y2="310" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#aw)"/>
+
+      <!-- Also: Loyalty App → Talon.One label clarification -->
+      <text x="788" y="109" text-anchor="middle" fill="rgba(245,158,11,0.6)" font-size="8">Balance push</text>
+    </svg>
+  </div>
+
+  <div class="card-grid col3">
+    <div class="card"><div class="card-icon">⚡</div><h3>Real-time path</h3><p>POS terminals call Middleware directly for all loyalty operations — identify, session update, effects, close. Market Servers are bypassed entirely for loyalty.</p></div>
+    <div class="card"><div class="card-icon">📱</div><h3>Loyalty App ↔ Middleware</h3><p>App sends registration through Middleware (which first deduplicates against SAP). After each transaction, Middleware pushes updated balance, tier, and coupons back to the App.</p></div>
+    <div class="card"><div class="card-icon">🔄</div><h3>Async enrichment</h3><p>After session close, Talon.One webhooks trigger Middleware to reconcile data to SAP B1 and push profile updates to the Loyalty App — decoupled from the real-time payment path.</p></div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 2 — REGISTRATION FLOW
+════════════════════════════════════════════════ -->
+<section id="registration">
+  <div class="section-eyebrow"><div class="eyebrow-num">02</div><span class="eyebrow-label">Customer Registration</span></div>
+  <h2>Registration Flow</h2>
+  <p class="section-desc">How a TeamMart customer registers in the Loyalty App — including SAP deduplication for existing accounts — and receives a verified Talon.One profile with a welcome reward.</p>
+
+  <!-- REGISTRATION FLOW DIAGRAM -->
+  <div class="flow-arch">
+    <svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;font-family:'Plus Jakarta Sans',sans-serif;">
+      <defs>
+        <marker id="rb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="#3378ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="rw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- ─── SWIMLANE HEADERS ─── -->
+      <!-- 5 lanes: x=0,160,320,480,640  width=160 each -->
+      <rect x="0"   y="0" width="160" height="32" rx="0" fill="rgba(255,255,255,0.03)"/>
+      <rect x="160" y="0" width="160" height="32" rx="0" fill="rgba(83,74,183,0.12)"/>
+      <rect x="320" y="0" width="160" height="32" rx="0" fill="rgba(255,255,255,0.03)"/>
+      <rect x="480" y="0" width="160" height="32" rx="0" fill="rgba(0,87,255,0.1)"/>
+      <rect x="640" y="0" width="160" height="32" rx="0" fill="rgba(0,212,255,0.07)"/>
+
+      <text x="80"  y="20" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="11" font-weight="700">Loyalty App</text>
+      <text x="240" y="20" text-anchor="middle" fill="rgba(175,169,236,0.8)" font-size="11" font-weight="700">Middleware</text>
+      <text x="400" y="20" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="11" font-weight="700">SAP B1</text>
+      <text x="560" y="20" text-anchor="middle" fill="rgba(100,160,255,0.8)" font-size="11" font-weight="700">Talon.One</text>
+      <text x="720" y="20" text-anchor="middle" fill="rgba(0,212,255,0.75)" font-size="11" font-weight="700">Customer</text>
+
+      <!-- Lane dividers -->
+      <line x1="160" y1="0" x2="160" y2="320" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <line x1="320" y1="0" x2="320" y2="320" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <line x1="480" y1="0" x2="480" y2="320" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <line x1="640" y1="0" x2="640" y2="320" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+      <!-- ─── STEP 1: Customer fills signup form ─── -->
+      <!-- Customer action box -->
+      <rect x="656" y="52" width="128" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      <text x="720" y="71" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-weight="700">Customer inputs details</text>
+      <text x="720" y="87" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">name · phone · store</text>
+      <!-- Arrow: Customer → App -->
+      <line x1="652" y1="74" x2="148" y2="74" stroke="rgba(255,255,255,0.4)" stroke-width="1.3" marker-end="url(#rw)"/>
+      <text x="400" y="68" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="9">signup data</text>
+
+      <!-- ─── STEP 2: App → MW ─── -->
+      <rect x="8" y="52" width="128" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <text x="72" y="71" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-weight="700">Receive &amp; forward</text>
+      <text x="72" y="87" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">registration payload</text>
+      <!-- Arrow: App → MW -->
+      <line x1="136" y1="114" x2="168" y2="114" stroke="rgba(255,255,255,0.4)" stroke-width="1.3" marker-end="url(#rw)"/>
+
+      <!-- ─── STEP 3: MW → SAP lookup ─── -->
+      <rect x="168" y="96" width="128" height="44" rx="7" fill="#111f35" stroke="rgba(83,74,183,0.5)" stroke-width="1.2"/>
+      <text x="232" y="115" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">SAP dedup check</text>
+      <text x="232" y="131" text-anchor="middle" fill="rgba(175,169,236,0.6)" font-size="9">SAP B1 query</text>
+      <!-- Arrow: MW → SAP -->
+      <line x1="296" y1="118" x2="328" y2="118" stroke="rgba(255,255,255,0.4)" stroke-width="1.3" marker-end="url(#rw)"/>
+      <text x="312" y="112" text-anchor="middle" fill="rgba(255,255,255,0.25)" font-size="8">GET customer</text>
+      <!-- SAP box -->
+      <rect x="328" y="96" width="128" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <text x="392" y="115" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-weight="700">SAP B1 lookup</text>
+      <text x="392" y="131" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">return cust_id / new</text>
+      <!-- SAP → MW return -->
+      <line x1="328" y1="132" x2="296" y2="132" stroke="rgba(255,255,255,0.4)" stroke-width="1.3" marker-end="url(#rw)"/>
+
+      <!-- ─── STEP 4: MW → T1 create profile ─── -->
+      <rect x="168" y="168" width="128" height="44" rx="7" fill="#111f35" stroke="rgba(83,74,183,0.5)" stroke-width="1.2"/>
+      <text x="232" y="187" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Create profile</text>
+      <text x="232" y="203" text-anchor="middle" fill="rgba(175,169,236,0.6)" font-size="9">map SAP ID → T1 ID</text>
+      <!-- Arrow: MW → T1 -->
+      <line x1="296" y1="190" x2="488" y2="190" stroke="#3378ff" stroke-width="1.6" marker-end="url(#rb)"/>
+      <text x="392" y="184" text-anchor="middle" fill="rgba(51,120,255,0.7)" font-size="9">PUT /v2/customer/profiles</text>
+      <!-- T1 box -->
+      <rect x="488" y="168" width="128" height="44" rx="7" fill="#0d1a33" stroke="rgba(51,120,255,0.5)" stroke-width="1.3"/>
+      <text x="552" y="187" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="800">Talon.One</text>
+      <text x="552" y="203" text-anchor="middle" fill="rgba(180,210,255,0.55)" font-size="9">Profile created · tier set</text>
+      <!-- T1 → MW return -->
+      <line x1="488" y1="204" x2="296" y2="204" stroke="#3378ff" stroke-width="1.6" marker-end="url(#rb)"/>
+      <text x="392" y="218" text-anchor="middle" fill="rgba(51,120,255,0.7)" font-size="9">profile + welcome reward</text>
+
+      <!-- Welcome rule fires (below T1) -->
+      <rect x="488" y="232" width="128" height="44" rx="7" fill="#0d1a33" stroke="rgba(51,120,255,0.35)" stroke-width="1"/>
+      <text x="552" y="251" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="10" font-weight="700">Welcome rule fires</text>
+      <text x="552" y="266" text-anchor="middle" fill="rgba(180,210,255,0.5)" font-size="9">200 pts + WELCOME10</text>
+      <line x1="552" y1="212" x2="552" y2="230" stroke="rgba(51,120,255,0.4)" stroke-width="1" stroke-dasharray="3 2"/>
+
+      <!-- ─── STEP 5: MW → App (QR + rewards) ─── -->
+      <rect x="8" y="240" width="128" height="44" rx="7" fill="#0a1a1f" stroke="rgba(51,120,255,0.45)" stroke-width="1.2"/>
+      <text x="72" y="259" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">QR + Rewards</text>
+      <text x="72" y="275" text-anchor="middle" fill="rgba(0,212,255,0.6)" font-size="9">ready to shop</text>
+      <!-- Arrow: MW → App -->
+      <line x1="168" y1="262" x2="136" y2="262" stroke="#f59e0b" stroke-width="1.6" marker-end="url(#ra)"/>
+      <text x="152" y="256" text-anchor="middle" fill="rgba(245,158,11,0.65)" font-size="8">async push</text>
+
+      <!-- MW vertical connector (steps 3→4→5) -->
+      <line x1="232" y1="140" x2="232" y2="168" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3 2"/>
+      <line x1="232" y1="212" x2="232" y2="240" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3 2"/>
+      <rect x="168" y="240" width="128" height="44" rx="7" fill="#111f35" stroke="rgba(83,74,183,0.4)" stroke-width="1"/>
+      <text x="232" y="259" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="11" font-weight="700">Push to App</text>
+      <text x="232" y="275" text-anchor="middle" fill="rgba(175,169,236,0.55)" font-size="9">QR · tier · coupons</text>
+
+      <!-- Step number bubbles -->
+      <circle cx="148" cy="74" r="10" fill="#111f35" stroke="#3378ff" stroke-width="1"/>
+      <text x="148" y="78" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="800">1</text>
+      <circle cx="148" cy="114" r="10" fill="#111f35" stroke="#3378ff" stroke-width="1"/>
+      <text x="148" y="118" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="800">2</text>
+      <circle cx="308" cy="118" r="10" fill="#111f35" stroke="#3378ff" stroke-width="1"/>
+      <text x="308" y="122" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="800">3</text>
+      <circle cx="392" cy="190" r="10" fill="#111f35" stroke="#3378ff" stroke-width="1"/>
+      <text x="392" y="194" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="800">4</text>
+      <circle cx="152" cy="262" r="10" fill="#111f35" stroke="#f59e0b" stroke-width="1"/>
+      <text x="152" y="266" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="800">5</text>
+    </svg>
+  </div>
+
+  <div class="flow-steps">
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">1</div></div>
+      <div class="step-body">
+        <div class="step-title">Customer opens TeamMart Loyalty App and signs up</div>
+        <div class="step-desc">Customer installs the app (iOS / Android) and submits their registration details. Phone number is the primary identifier used for SAP deduplication.</div>
+        <div class="payload-label">Fields collected</div>
+        <div class="payload"><span class="k">name</span>            <span class="c">// Full name</span>
+<span class="k">phone</span>           <span class="c">// +964 mobile — primary ID</span>
+<span class="k">email</span>           <span class="c">// Optional</span>
+<span class="k">preferred_store</span> <span class="c">// store_01 … store_N</span>
+<span class="k">language</span>        <span class="c">// "ar" | "en" | "ku"</span></div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">2</div></div>
+      <div class="step-body">
+        <div class="step-title">Middleware → SAP B1: existing customer deduplication <span class="tag rt">API</span></div>
+        <div class="step-desc">Before creating any Talon.One profile, Middleware queries SAP B1 by phone / email. Existing SAP customer IDs are mapped directly as the Talon.One <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">integrationId</code> to prevent duplicate profiles.</div>
+        <div class="payload-label">SAP response (existing customer found)</div>
+        <div class="payload">{
+  <span class="k">"found"</span>:        <span class="n">true</span>,
+  <span class="k">"sap_cust_id"</span>:  <span class="s">"C-00482"</span>,
+  <span class="k">"account_type"</span>: <span class="s">"retail"</span>,
+  <span class="k">"total_spend"</span>:  <span class="n">14820.00</span>  <span class="c">// used to set starting tier</span>
+}</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">3</div></div>
+      <div class="step-body">
+        <div class="step-title">Middleware → Talon.One: create customer profile <span class="tag rt">API</span></div>
+        <div class="step-desc">Middleware calls Talon.One with the resolved integration ID. Historical SAP spend is passed as a profile attribute so Talon.One's tier-elevation rule assigns the correct starting tier for long-standing customers.</div>
+        <div class="payload-label">PUT /v2/customer/profiles/{integrationId}</div>
+        <div class="payload">{
+  <span class="k">"integrationId"</span>: <span class="s">"C-00482"</span>,
+  <span class="k">"attributes"</span>: {
+    <span class="k">"name"</span>:                  <span class="s">"Ahmad Hassan Al-Rashid"</span>,
+    <span class="k">"phone"</span>:                 <span class="s">"+9647501234567"</span>,
+    <span class="k">"preferred_store"</span>:       <span class="s">"store_01"</span>,
+    <span class="k">"sap_customer_id"</span>:       <span class="s">"C-00482"</span>,
+    <span class="k">"historical_spend_iqd"</span>:  <span class="n">14820000</span>
+  }
+}</div>
+        <div class="payload-label">Talon.One response</div>
+        <div class="payload">{
+  <span class="k">"integrationId"</span>: <span class="s">"C-00482"</span>,
+  <span class="k">"loyaltyTier"</span>:   <span class="s">"Gold"</span>,  <span class="c">// elevated by historical spend rule</span>
+  <span class="k">"pointsBalance"</span>: <span class="n">0</span>
+}</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">4</div></div>
+      <div class="step-body">
+        <div class="step-title">Welcome reward rule fires in Talon.One <span class="tag rt">Rule Engine</span></div>
+        <div class="step-desc">Talon.One evaluates the new profile against the <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">new_customer</code> ruleset. A welcome bonus and coupon are generated and returned to Middleware, which forwards them to the Loyalty App.</div>
+        <div class="nudge-card">
+          <div class="nudge-icon">🎁</div>
+          <div class="nudge-body">
+            <h4>Welcome reward — auto-triggered on profile creation</h4>
+            <p>200 bonus points credited + coupon <strong>WELCOME10</strong> (10% off first shop, valid 30 days) visible in app within seconds.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">5</div></div>
+      <div class="step-body">
+        <div class="step-title">Middleware → Loyalty App: QR + profile confirmed <span class="tag async">Async</span></div>
+        <div class="step-desc">Middleware sends the complete profile back to the app — QR code, tier, points, active coupons, and member ID. Customer is ready to shop immediately.</div>
+        <div class="split" style="margin-top:10px;">
+          <div class="card"><h3>📱 QR scan at POS</h3><p style="font-size:12px;">QR encodes the <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">integrationId</code>. Cashier scans from customer's screen — fastest method.</p></div>
+          <div class="card"><h3>🔢 Member ID entry</h3><p style="font-size:12px;">Customer quotes 10-digit ID. Teller types into iVend. POS calls <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">GET /customer/search</code> via Middleware.</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════
+     SECTION 3 — TRANSACTION FLOW
+════════════════════════════════════════════════ -->
+<section id="transaction">
+  <div class="section-eyebrow"><div class="eyebrow-num">03</div><span class="eyebrow-label">Customer Transaction</span></div>
+  <h2>POS Transaction Flow</h2>
+  <p class="section-desc">End-to-end flow — customer identification, item scanning, real-time offer nudges, coupon validation, points redemption, session close, and loyalty app update.</p>
+
+  <!-- TRANSACTION FLOW DIAGRAM -->
+  <div class="flow-arch">
+    <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;font-family:'Plus Jakarta Sans',sans-serif;">
+      <defs>
+        <marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="#3378ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="tw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="ta2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- ─── 4 SWIMLANE HEADERS ─── -->
+      <!-- Lanes: Customer x=0-160, POS x=160-360, Middleware x=360-560, Talon.One x=560-800 -->
+      <rect x="0"   y="0" width="160" height="32" fill="rgba(255,255,255,0.02)"/>
+      <rect x="160" y="0" width="200" height="32" fill="rgba(255,255,255,0.04)"/>
+      <rect x="360" y="0" width="200" height="32" fill="rgba(83,74,183,0.12)"/>
+      <rect x="560" y="0" width="240" height="32" fill="rgba(0,87,255,0.1)"/>
+
+      <text x="80"  y="20" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="11" font-weight="700">Customer</text>
+      <text x="260" y="20" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="11" font-weight="700">POS — iVend 6.6</text>
+      <text x="460" y="20" text-anchor="middle" fill="rgba(175,169,236,0.8)" font-size="11" font-weight="700">Middleware</text>
+      <text x="680" y="20" text-anchor="middle" fill="rgba(100,160,255,0.8)" font-size="11" font-weight="700">Talon.One</text>
+
+      <line x1="160" y1="0" x2="160" y2="460" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <line x1="360" y1="0" x2="360" y2="460" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <line x1="560" y1="0" x2="560" y2="460" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+      <!-- ─── ROW 1: Customer presents QR / ID ─── y=52 -->
+      <rect x="8"   y="50" width="144" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      <text x="80"  y="70" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-weight="700">Present QR / ID</text>
+      <text x="80"  y="84" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">Loyalty App screen</text>
+
+      <rect x="168" y="50" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      <text x="260" y="70" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Scan QR / Enter ID</text>
+      <text x="260" y="84" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">Teller action</text>
+
+      <line x1="152" y1="72" x2="166" y2="72" stroke="rgba(255,255,255,0.4)" stroke-width="1.3" marker-end="url(#tw)"/>
+
+      <!-- ─── ROW 2: Identify customer (POS → MW → T1) ─── y=120 -->
+      <rect x="168" y="118" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <text x="260" y="138" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="11" font-weight="700">Call identify</text>
+      <text x="260" y="152" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">POST /customer/identify</text>
+
+      <rect x="368" y="118" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(83,74,183,0.5)" stroke-width="1.2"/>
+      <text x="460" y="138" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Fetch profile</text>
+      <text x="460" y="152" text-anchor="middle" fill="rgba(175,169,236,0.6)" font-size="9">GET /v1/customers/{id}</text>
+
+      <rect x="568" y="118" width="224" height="44" rx="7" fill="#0d1a33" stroke="rgba(51,120,255,0.5)" stroke-width="1.2"/>
+      <text x="680" y="138" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Return profile</text>
+      <text x="680" y="152" text-anchor="middle" fill="rgba(180,210,255,0.55)" font-size="9">tier · pts · coupons (personal + general)</text>
+
+      <line x1="352" y1="140" x2="366" y2="140" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <line x1="552" y1="140" x2="566" y2="140" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <line x1="566" y1="154" x2="552" y2="154" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <line x1="366" y1="154" x2="352" y2="154" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <!-- profile returned to POS: label on teller screen -->
+      <text x="260" y="174" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="9">Profile shown on teller screen</text>
+
+      <!-- ─── ROW 3: Scan items → open session ─── y=190 -->
+      <rect x="168" y="188" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <text x="260" y="208" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="11" font-weight="700">Scan items</text>
+      <text x="260" y="222" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">Build cart → updateSession</text>
+
+      <rect x="368" y="188" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(83,74,183,0.5)" stroke-width="1.2"/>
+      <text x="460" y="208" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Open session</text>
+      <text x="460" y="222" text-anchor="middle" fill="rgba(175,169,236,0.6)" font-size="9">PUT /v2/customer/sessions</text>
+
+      <rect x="568" y="188" width="224" height="44" rx="7" fill="#0d1a33" stroke="rgba(51,120,255,0.5)" stroke-width="1.2"/>
+      <text x="680" y="208" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Evaluate cart</text>
+      <text x="680" y="222" text-anchor="middle" fill="rgba(180,210,255,0.55)" font-size="9">Return nudge effects (showNotification)</text>
+
+      <line x1="352" y1="210" x2="366" y2="210" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <line x1="552" y1="210" x2="566" y2="210" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <line x1="566" y1="224" x2="352" y2="224" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <text x="260" y="243" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="9">Nudges shown on POS screen</text>
+
+      <!-- ─── ROW 4: Coupon input ─── y=256 -->
+      <rect x="168" y="254" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <text x="260" y="274" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="11" font-weight="700">Teller inputs coupon</text>
+      <text x="260" y="288" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">updateSession + couponCodes[]</text>
+
+      <rect x="368" y="254" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(83,74,183,0.5)" stroke-width="1.2"/>
+      <text x="460" y="274" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Forward to T1</text>
+      <text x="460" y="288" text-anchor="middle" fill="rgba(175,169,236,0.6)" font-size="9">PUT /v2/customer/sessions</text>
+
+      <rect x="568" y="254" width="224" height="44" rx="7" fill="#0d1a33" stroke="rgba(51,120,255,0.5)" stroke-width="1.2"/>
+      <text x="680" y="274" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Validate coupon</text>
+      <text x="680" y="288" text-anchor="middle" fill="rgba(180,210,255,0.55)" font-size="9">acceptCoupon / rejectCoupon + reason</text>
+
+      <line x1="352" y1="276" x2="366" y2="276" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <line x1="552" y1="276" x2="566" y2="276" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <line x1="566" y1="290" x2="352" y2="290" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <text x="260" y="308" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="9">Coupon status shown on POS</text>
+
+      <!-- ─── ROW 5: Payment → redeem points → close ─── y=322 -->
+      <rect x="8"   y="320" width="144" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <text x="80"  y="340" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="11" font-weight="700">Redeem points</text>
+      <text x="80"  y="354" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">confirm payment</text>
+
+      <rect x="168" y="320" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <text x="260" y="340" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="11" font-weight="700">Points redemption</text>
+      <text x="260" y="354" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="9">updateSession → closeSession</text>
+
+      <rect x="368" y="320" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(83,74,183,0.5)" stroke-width="1.2"/>
+      <text x="460" y="340" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Relay + close</text>
+      <text x="460" y="354" text-anchor="middle" fill="rgba(175,169,236,0.6)" font-size="9">deductPoints → session closed</text>
+
+      <rect x="568" y="320" width="224" height="44" rx="7" fill="#0d1a33" stroke="rgba(51,120,255,0.5)" stroke-width="1.2"/>
+      <text x="680" y="340" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700">Apply discounts + award pts</text>
+      <text x="680" y="354" text-anchor="middle" fill="rgba(180,210,255,0.55)" font-size="9">fire session.closed webhook</text>
+
+      <line x1="152" y1="342" x2="166" y2="342" stroke="rgba(255,255,255,0.4)" stroke-width="1.3" marker-end="url(#tw)"/>
+      <line x1="352" y1="342" x2="366" y2="342" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+      <line x1="552" y1="342" x2="566" y2="342" stroke="#3378ff" stroke-width="1.5" marker-end="url(#tb)"/>
+
+      <!-- ─── ROW 6: Async — webhook → SAP + App ─── y=390 -->
+      <rect x="368" y="390" width="184" height="44" rx="7" fill="#111f35" stroke="rgba(245,158,11,0.4)" stroke-width="1.2"/>
+      <text x="460" y="410" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-weight="700">Reconcile data</text>
+      <text x="460" y="424" text-anchor="middle" fill="rgba(245,158,11,0.65)" font-size="9">SAP B1 + Loyalty App update</text>
+
+      <rect x="568" y="390" width="224" height="44" rx="7" fill="#0d1a33" stroke="rgba(245,158,11,0.3)" stroke-width="1"/>
+      <text x="680" y="410" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="11" font-weight="700">session.closed webhook</text>
+      <text x="680" y="424" text-anchor="middle" fill="rgba(180,210,255,0.5)" font-size="9">tier · pts · new coupons</text>
+
+      <line x1="566" y1="412" x2="554" y2="412" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#ta2)"/>
+      <!-- MW → App + SAP async (left) -->
+      <line x1="368" y1="412" x2="8" y2="412" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ta2)"/>
+      <text x="184" y="406" text-anchor="middle" fill="rgba(245,158,11,0.6)" font-size="9">Loyalty App balance update</text>
+      <!-- Vertical connector row 5 → row 6 for MW -->
+      <line x1="460" y1="364" x2="460" y2="390" stroke="rgba(245,158,11,0.3)" stroke-width="1" stroke-dasharray="3 2"/>
+      <line x1="680" y1="364" x2="680" y2="390" stroke="rgba(245,158,11,0.3)" stroke-width="1" stroke-dasharray="3 2"/>
+
+      <!-- Loyalty App receives update -->
+      <rect x="8" y="390" width="144" height="44" rx="7" fill="#0a1a1f" stroke="rgba(51,120,255,0.45)" stroke-width="1.2"/>
+      <text x="80" y="410" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="11" font-weight="700">App updated</text>
+      <text x="80" y="424" text-anchor="middle" fill="rgba(0,212,255,0.6)" font-size="9">pts · tier · coupons</text>
+
+      <!-- Step number bubbles on left margin -->
+      <circle cx="155" cy="72" r="10" fill="#0d1628" stroke="#3378ff" stroke-width="1.2"/>
+      <text x="155" y="76" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="800">1</text>
+      <circle cx="155" cy="140" r="10" fill="#0d1628" stroke="#3378ff" stroke-width="1.2"/>
+      <text x="155" y="144" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="800">2</text>
+      <circle cx="155" cy="210" r="10" fill="#0d1628" stroke="#3378ff" stroke-width="1.2"/>
+      <text x="155" y="214" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="800">3</text>
+      <circle cx="155" cy="276" r="10" fill="#0d1628" stroke="#3378ff" stroke-width="1.2"/>
+      <text x="155" y="280" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="800">4</text>
+      <circle cx="155" cy="342" r="10" fill="#0d1628" stroke="#3378ff" stroke-width="1.2"/>
+      <text x="155" y="346" text-anchor="middle" fill="#3378ff" font-size="9" font-weight="800">5</text>
+      <circle cx="155" cy="412" r="10" fill="#0d1628" stroke="#f59e0b" stroke-width="1.2"/>
+      <text x="155" y="416" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="800">6</text>
+    </svg>
+  </div>
+
+  <div class="flow-steps">
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">1</div></div>
+      <div class="step-body">
+        <div class="step-title">Customer identification at POS <span class="tag rt">Real-time</span></div>
+        <div class="step-desc">Customer presents QR or member ID. POS resolves to a Talon.One <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">integrationId</code> via Middleware and fetches the full loyalty profile — tier, points balance, and all active coupons (personal + general).</div>
+        <div class="payload-label">Profile returned to teller screen</div>
+        <div class="payload">{
+  <span class="k">"name"</span>:               <span class="s">"Ahmad Hassan Al-Rashid"</span>,
+  <span class="k">"tier"</span>:               <span class="s">"Gold"</span>,
+  <span class="k">"points_balance"</span>:     <span class="n">4250</span>,
+  <span class="k">"points_value_iqd"</span>:   <span class="n">42500</span>,
+  <span class="k">"active_coupons"</span>:     [<span class="s">"GOLD10"</span>, <span class="s">"RAMADAN15"</span>],
+  <span class="k">"general_coupons"</span>:    [<span class="s">"TEAM5"</span>]
+}</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">2</div></div>
+      <div class="step-body">
+        <div class="step-title">Teller scans items — session opened in Talon.One <span class="tag rt">Real-time</span></div>
+        <div class="step-desc">As items are scanned, the POS sends <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">updateSession</code> to Middleware. Middleware translates the iVend cart to Talon.One's session format. Talon.One evaluates the cart and returns any live offer nudges via <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">showNotification</code> effects.</div>
+        <div class="nudge-card">
+          <div class="nudge-icon">💡</div>
+          <div class="nudge-body">
+            <h4>Basket-building nudge — spend threshold</h4>
+            <p>Cart is 80,000 IQD. Rule: spend 100,000 IQD → 10% off. Nudge shown on POS: <strong>"Add 20,000 IQD more to unlock 10% off!"</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">3</div></div>
+      <div class="step-body">
+        <div class="step-title">Teller inputs customer coupon — Talon.One validates <span class="tag rt">Real-time</span></div>
+        <div class="step-desc">Teller enters the coupon code from the customer's Loyalty App wallet. POS sends <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">updateSession</code> with <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">couponCodes[]</code>. Talon.One validates eligibility and returns an <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">acceptCoupon</code> or <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">rejectCoupon</code> effect with reason, displayed on the POS screen.</div>
+        <div class="payload-label">Talon.One coupon validation response</div>
+        <div class="payload">{
+  <span class="k">"effects"</span>: [
+    { <span class="k">"effectType"</span>: <span class="s">"acceptCoupon"</span>,
+      <span class="k">"props"</span>: { <span class="k">"value"</span>: <span class="s">"GOLD10"</span>, <span class="k">"reason"</span>: <span class="s">"Valid Gold tier coupon"</span> } },
+    { <span class="k">"effectType"</span>: <span class="s">"setDiscount"</span>,
+      <span class="k">"props"</span>: { <span class="k">"name"</span>: <span class="s">"Gold 10% (GOLD10)"</span>, <span class="k">"value"</span>: <span class="n">10300</span>, <span class="k">"scope"</span>: <span class="s">"cart"</span> } }
+  ]
+}</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">4</div></div>
+      <div class="step-body">
+        <div class="step-title">Payment screen — customer redeems points <span class="tag rt">Real-time</span></div>
+        <div class="step-desc">Teller presents the redeemable points balance. Customer opts to use 2,000 points (= 20,000 IQD). POS sends updated session with redemption request. Talon.One deducts points and returns all discount effects — stacked with active coupons.</div>
+        <div class="payload-label">Effects response — all discounts combined</div>
+        <div class="payload">{
+  <span class="k">"effects"</span>: [
+    { <span class="k">"effectType"</span>: <span class="s">"deductLoyaltyPoints"</span>, <span class="k">"props"</span>: { <span class="k">"value"</span>: <span class="n">2000</span>  } },
+    { <span class="k">"effectType"</span>: <span class="s">"setDiscount"</span>, <span class="k">"props"</span>: { <span class="k">"name"</span>: <span class="s">"Points (20,000 IQD)"</span>,     <span class="k">"value"</span>: <span class="n">20000</span>, <span class="k">"scope"</span>: <span class="s">"cart"</span> } },
+    { <span class="k">"effectType"</span>: <span class="s">"setDiscount"</span>, <span class="k">"props"</span>: { <span class="k">"name"</span>: <span class="s">"Gold 10% (GOLD10)"</span>,      <span class="k">"value"</span>: <span class="n">10300</span>, <span class="k">"scope"</span>: <span class="s">"cart"</span> } },
+    { <span class="k">"effectType"</span>: <span class="s">"setDiscount"</span>, <span class="k">"props"</span>: { <span class="k">"name"</span>: <span class="s">"Ramadan Dairy (RAMADAN15)"</span>, <span class="k">"value"</span>: <span class="n">3600</span>,  <span class="k">"scope"</span>: <span class="s">"item"</span>  } },
+    { <span class="k">"effectType"</span>: <span class="s">"addLoyaltyPoints"</span>,   <span class="k">"props"</span>: { <span class="k">"value"</span>: <span class="n">69</span> } }
+  ],
+  <span class="k">"summary"</span>: { <span class="k">"cartTotal"</span>: <span class="n">103000</span>, <span class="k">"totalDiscount"</span>: <span class="n">33900</span>, <span class="k">"amountDue"</span>: <span class="n">69100</span> }
+}</div>
+        <div style="margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:10px;">POS receipt preview</div>
+          <table style="font-family:'JetBrains Mono',monospace;font-size:12px;">
+            <tr><td style="color:rgba(255,255,255,0.55);border:none;padding:3px 0;">Subtotal</td><td style="text-align:right;border:none;padding:3px 0;color:rgba(255,255,255,0.88);">103,000 IQD</td></tr>
+            <tr><td style="color:rgba(255,255,255,0.55);border:none;padding:3px 0;">Points redemption (2,000 pts)</td><td style="text-align:right;border:none;padding:3px 0;color:#22c997;">−20,000 IQD</td></tr>
+            <tr><td style="color:rgba(255,255,255,0.55);border:none;padding:3px 0;">Gold tier discount (GOLD10)</td><td style="text-align:right;border:none;padding:3px 0;color:#22c997;">−10,300 IQD</td></tr>
+            <tr><td style="color:rgba(255,255,255,0.55);border:none;padding:3px 0;">Ramadan Dairy (RAMADAN15)</td><td style="text-align:right;border:none;padding:3px 0;color:#22c997;">−3,600 IQD</td></tr>
+            <tr style="border-top:1px solid rgba(255,255,255,0.09);"><td style="color:rgba(255,255,255,0.9);font-weight:700;padding:6px 0 0;border:none;">Total due</td><td style="text-align:right;font-weight:700;color:rgba(255,255,255,0.9);padding:6px 0 0;border:none;">69,100 IQD</td></tr>
+            <tr><td style="color:rgba(255,255,255,0.5);font-size:11px;border:none;padding:3px 0;">Points earned</td><td style="text-align:right;font-size:11px;color:#3378ff;border:none;padding:3px 0;">+69 pts</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">5</div></div>
+      <div class="step-body">
+        <div class="step-title">Payment complete — teller closes session <span class="tag rt">Real-time</span></div>
+        <div class="step-desc">Customer pays. Teller confirms in iVend. POS sends <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">closeSession</code> to Middleware → Talon.One. Points are deducted and earned in real time. Talon.One fires the <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">session.closed</code> webhook to Middleware.</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-spine"><div class="step-num">6</div></div>
+      <div class="step-body">
+        <div class="step-title">Loyalty App balance update + SAP reconciliation <span class="tag async">Async</span></div>
+        <div class="step-desc">On receiving the <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">session.closed</code> webhook, Middleware reconciles the transaction to SAP B1 and pushes the updated loyalty profile to the Loyalty App — new balance, tier progress, and any newly unlocked coupons.</div>
+        <div class="payload-label">Loyalty App update payload</div>
+        <div class="payload">{
+  <span class="k">"points_redeemed"</span>: <span class="n">2000</span>,
+  <span class="k">"points_earned"</span>:   <span class="n">69</span>,
+  <span class="k">"new_balance"</span>:     <span class="n">2319</span>,
+  <span class="k">"tier"</span>:            <span class="s">"Gold"</span>,
+  <span class="k">"tier_progress"</span>:  <span class="s">"1681 pts to Platinum"</span>,
+  <span class="k">"new_coupons"</span>:    [{ <span class="k">"code"</span>: <span class="s">"THANKYOU5"</span>, <span class="k">"expires"</span>: <span class="s">"2026-06-22"</span> }]
+}</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ SECTION 4 — SYSTEMS ═══════ -->
+<section id="systems">
+  <div class="section-eyebrow"><div class="eyebrow-num">04</div><span class="eyebrow-label">Systems Overview</span></div>
+  <h2>Integration Systems</h2>
+  <p class="section-desc">All systems involved in the TeamMart loyalty integration, their roles, and connection types.</p>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="system-row"><div class="sys-dot" style="background:#3378ff;"></div><div class="sys-name">Talon.One</div><div class="sys-role">Loyalty rule engine, customer profile ledger, coupon catalog, Customer Session API, effects engine, webhooks.</div></div>
+    <div class="system-row"><div class="sys-dot" style="background:#7f77dd;"></div><div class="sys-name">Middleware <span class="tag si">SI Build</span></div><div class="sys-role">Real-time API gateway — POS ↔ Talon.One. SAP customer dedup on registration. Session/effect format translation. Webhook relay and SAP B1 data reconciliation.</div></div>
+    <div class="system-row"><div class="sys-dot" style="background:#888780;"></div><div class="sys-name">POS — iVend 6.6</div><div class="sys-role">In-store terminal. Initiates all real-time loyalty calls. Displays customer profile, nudges, coupon validation, discount summary. Existing — Mustawfy.</div></div>
+    <div class="system-row"><div class="sys-dot" style="background:#555450;"></div><div class="sys-name">Market Server</div><div class="sys-role">Win Server 2019 per store. Batch replication of catalog and transactions to iVend HO. Not part of the real-time loyalty path. Existing — Mustawfy.</div></div>
+    <div class="system-row"><div class="sys-dot" style="background:#22c997;"></div><div class="sys-name">iVend HO Server</div><div class="sys-role">Head-office iVend instance receiving batch replication from Market Servers. Existing — Mustawfy.</div></div>
+    <div class="system-row"><div class="sys-dot" style="background:#22c997;"></div><div class="sys-name">SAP B1 Ver 10.0</div><div class="sys-role">ERP/finance. Customer records queried during registration dedup. Receives reconciled transaction and loyalty data from Middleware asynchronously. Existing — Mustawfy.</div></div>
+    <div class="system-row"><div class="sys-dot" style="background:#00d4ff;"></div><div class="sys-name">Loyalty App <span class="tag si">SI Build</span></div><div class="sys-role">Customer-facing mobile app. Registration, QR/member ID display, points balance, coupon wallet, tier progress, transaction history.</div></div>
+  </div>
+
+  <div class="card-grid col3">
+    <div class="card">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:12px;">Talon.One APIs used</div>
+      <table>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;">Customer Profiles</td><td style="border:none;padding:4px 0;font-size:11px;color:var(--blue2);font-family:'JetBrains Mono',monospace;">PUT /v2/customer/profiles</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;">Customer Sessions</td><td style="border:none;padding:4px 0;font-size:11px;color:var(--blue2);font-family:'JetBrains Mono',monospace;">PUT /v2/customer/sessions</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;">Profile lookup</td><td style="border:none;padding:4px 0;font-size:11px;color:var(--blue2);font-family:'JetBrains Mono',monospace;">GET /v1/customers/{id}</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;">Webhooks</td><td style="border:none;padding:4px 0;font-size:11px;color:var(--blue2);font-family:'JetBrains Mono',monospace;">session.closed</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:12px;">Data flows by type</div>
+      <table>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;"><span class="tag rt" style="margin:0 6px 0 0;">RT</span>Profile fetch + session API</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;"><span class="tag rt" style="margin:0 6px 0 0;">RT</span>Coupon validation + effects</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;"><span class="tag rt" style="margin:0 6px 0 0;">RT</span>SAP customer dedup lookup</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;"><span class="tag async" style="margin:0 6px 0 0;">Async</span>App balance + SAP reconcile</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;"><span class="tag batch" style="margin:0 6px 0 0;">Batch</span>Market servers → iVend HO</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:12px;">Loyalty tiers</div>
+      <table>
+        <tr><th style="padding:4px 0;border:none;font-size:10px;">Tier</th><th style="padding:4px 0;border:none;font-size:10px;">Points</th><th style="padding:4px 0;border:none;font-size:10px;">Benefit</th></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;color:#cd7f32;">Bronze</td><td style="border:none;padding:4px 0;font-size:12px;">0–999</td><td style="border:none;padding:4px 0;font-size:12px;">1× earn</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;color:#c0c0c0;">Silver</td><td style="border:none;padding:4px 0;font-size:12px;">1k–2,999</td><td style="border:none;padding:4px 0;font-size:12px;">1.5× earn</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;color:#f0c98a;">Gold</td><td style="border:none;padding:4px 0;font-size:12px;">3k–4,999</td><td style="border:none;padding:4px 0;font-size:12px;">2× + 10% off</td></tr>
+        <tr><td style="border:none;padding:4px 0;font-size:12px;color:#00d4ff;">Platinum</td><td style="border:none;padding:4px 0;font-size:12px;">5,000+</td><td style="border:none;padding:4px 0;font-size:12px;">3× + VIP</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ SECTION 5 — SI RESPONSIBILITIES ═══════ -->
+<section id="si">
+  <div class="section-eyebrow"><div class="eyebrow-num">05</div><span class="eyebrow-label">SI Responsibilities</span></div>
+  <h2>System Integrator Scope</h2>
+  <p class="section-desc">The two components the System Integrator is responsible for building — Middleware and the Loyalty App — with a detailed breakdown of what needs to be developed for each.</p>
+
+  <div class="card-grid col2" style="margin-bottom:24px;">
+    <div class="card" style="border-color:rgba(83,74,183,0.35);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <div class="card-icon" style="margin-bottom:0;background:rgba(0,60,200,0.06);border-color:rgba(0,60,200,0.2);">⚙️</div>
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(175,169,236,0.8);margin-bottom:2px;">SI Build</div>
+          <h3 style="margin-bottom:0;">Middleware Layer</h3>
+        </div>
+      </div>
+      <p>The core integration engine sitting between iVend POS, Talon.One, SAP B1, and the Loyalty App. All real-time loyalty API calls and async data flows pass through this layer.</p>
+    </div>
+    <div class="card" style="border-color:rgba(0,212,255,0.25);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <div class="card-icon" style="margin-bottom:0;background:rgba(0,87,255,0.06);border-color:rgba(0,87,255,0.2);">📱</div>
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0058d0;margin-bottom:2px;">SI Build</div>
+          <h3 style="margin-bottom:0;">Loyalty App</h3>
+        </div>
+      </div>
+      <p>Customer-facing mobile app (iOS + Android) for registration, QR display, coupon wallet, points tracking, and transaction history.</p>
+    </div>
+  </div>
+
+  <!-- Middleware build items -->
+  <div class="card" style="margin-bottom:20px;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
+      <div style="width:6px;height:6px;border-radius:50%;background:rgba(83,74,183,0.8);"></div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(175,169,236,0.8);">Middleware — what the SI needs to build</div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num">1</div>
+      <div class="si-content">
+        <h4>iVend POS API connector</h4>
+        <p>Expose endpoints consumable by iVend 6.6's custom integration layer. Handle <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">identify</code>, <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">updateSession</code>, and <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">closeSession</code> calls from all store POS terminals in real time (&lt;500ms SLA).</p>
+      </div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num">2</div>
+      <div class="si-content">
+        <h4>Talon.One API wrapper</h4>
+        <p>Translate iVend cart format to Talon.One's Customer Session API format. Map Talon.One effects (discounts, points awards, coupon validation, notifications) back to iVend-compatible discount structures.</p>
+      </div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num">3</div>
+      <div class="si-content">
+        <h4>SAP B1 customer lookup service</h4>
+        <p>On new registration, query SAP B1 for existing customer records by phone / email. Map SAP customer ID to Talon.One <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">integrationId</code>. Pass historical spend for tier evaluation.</p>
+      </div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num">4</div>
+      <div class="si-content">
+        <h4>Webhook receiver + SAP B1 reconciliation</h4>
+        <p>Receive Talon.One <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">session.closed</code> webhooks. Parse the enriched session data (points awarded/deducted, discounts applied, coupons used) and reconcile the transaction record to SAP B1 for financial reporting and ERP consistency. Separately relay updated loyalty profile data (balance, tier, new coupons) to the Loyalty App backend.</p>
+      </div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num">5</div>
+      <div class="si-content">
+        <h4>Customer search / ID resolution</h4>
+        <p>Support member ID and phone-number lookup from POS (Path B identification). Map to Talon.One <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">integrationId</code> and return profile. Handle gracefully when customer is not yet registered.</p>
+      </div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num">6</div>
+      <div class="si-content">
+        <h4>Security, auth &amp; multi-store routing</h4>
+        <p>API key / JWT authentication for all POS and app endpoints. Route requests to the correct Talon.One Application based on store ID. Rate-limiting and retry logic for resilience across all store terminals.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loyalty App build items -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
+      <div style="width:6px;height:6px;border-radius:50%;background:rgba(0,212,255,0.7);"></div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0058d0;">Loyalty App — what the SI needs to build</div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num" style="background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.25);color:var(--cyan);">1</div>
+      <div class="si-content">
+        <h4>Customer registration flow</h4>
+        <p>Onboarding screens (name, phone, email, preferred store). Form validation and submission to Middleware. Display welcome reward confirmation once profile is created in Talon.One.</p>
+      </div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num" style="background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.25);color:var(--cyan);">2</div>
+      <div class="si-content">
+        <h4>QR code + member ID display</h4>
+        <p>Generate and display a scannable QR encoding the customer's <code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan)">integrationId</code>. Show 10-digit member ID as fallback. Ensure QR is accessible offline (cached locally).</p>
+      </div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num" style="background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.25);color:var(--cyan);">3</div>
+      <div class="si-content">
+        <h4>Coupon wallet</h4>
+        <p>Display all active personal coupons and available general TeamMart promotions sourced from Talon.One via Middleware. Show coupon code, description, expiry, and applicable categories. Customer copies / presents code to teller at POS.</p>
+      </div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num" style="background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.25);color:var(--cyan);">4</div>
+      <div class="si-content">
+        <h4>Points &amp; transaction history</h4>
+        <p>Display a chronological log of loyalty events — points earned, points redeemed, coupons applied, and tier changes — sourced from Talon.One's loyalty ledger via Middleware. Customers can track their earning history across all TeamMart store visits.</p>
+      </div>
+    </div>
+    <div class="si-build-item">
+      <div class="si-num" style="background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.25);color:var(--cyan);">5</div>
+      <div class="si-content">
+        <h4>Real-time balance update listener</h4>
+        <p>Listen for Middleware webhook pushes after session close. Update points balance, tier progress, and coupon wallet without requiring a manual refresh. Optimistic UI update while confirmation is in flight.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Prepared by Talon.One Sales Engineering · May 2026 · Confidential — TeamMart / Al Mustawfy Group, Iraq</p>
+  <div class="footer-logo">Talon<span>.</span>One</div>
+</footer>
+
+</div>
+<script>
+// ── THEME TOGGLE ──────────────────────────────
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('btn-light').classList.toggle('active', theme === 'light');
+  document.getElementById('btn-dark').classList.toggle('active', theme === 'dark');
+  document.getElementById('btn-light').setAttribute('aria-pressed', theme === 'light');
+  document.getElementById('btn-dark').setAttribute('aria-pressed', theme === 'dark');
+  try { localStorage.setItem('t1-theme', theme); } catch(e) {}
+}
+// Restore saved preference
+(function() {
+  try {
+    const saved = localStorage.getItem('t1-theme');
+    if (saved === 'dark') setTheme('dark');
+  } catch(e) {}
+})();
+
+// ── NAV SCROLL + ACTIVE ───────────────────────
+const nav = document.getElementById('mainnav');
+const links = nav.querySelectorAll('a');
+const sections = document.querySelectorAll('section');
+links.forEach(l => {
+  l.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(l.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const a = nav.querySelector('a[href="#' + e.target.id + '"]');
+      if (a) a.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
